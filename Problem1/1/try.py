@@ -1,3 +1,17 @@
+
+import os
+
+def _require_api_key(name):
+    """Read runtime configuration without logging credential values."""
+    value = os.environ.get(name)
+    if name == "GEMINI_API_KEY":
+        value = value or os.environ.get("GOOGLE_API_KEY")
+    elif name == "TOGETHER_API_KEY":
+        value = value or os.environ.get("TOGETHER_API_KEY3")
+    if not value or not value.strip():
+        raise RuntimeError("Set " + name + " in the environment; see README.md")
+    return value.strip()
+
 from together import Together
 import os
 import requests
@@ -8,7 +22,7 @@ import re
 import streamlit as st
 
 # Together API 初始化
-client = Together(api_key="[REDACTED_CREDENTIAL]")
+client = Together(api_key=_require_api_key("TOGETHER_API_KEY"))
 
 def extract_query_details(user_input):
     """從使用者輸入中提取起始日期、結束日期和查詢項目"""

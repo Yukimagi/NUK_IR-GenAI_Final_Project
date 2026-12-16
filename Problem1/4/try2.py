@@ -1,3 +1,17 @@
+
+import os
+
+def _require_api_key(name):
+    """Read runtime configuration without logging credential values."""
+    value = os.environ.get(name)
+    if name == "GEMINI_API_KEY":
+        value = value or os.environ.get("GOOGLE_API_KEY")
+    elif name == "TOGETHER_API_KEY":
+        value = value or os.environ.get("TOGETHER_API_KEY3")
+    if not value or not value.strip():
+        raise RuntimeError("Set " + name + " in the environment; see README.md")
+    return value.strip()
+
 import openai
 import requests
 from bs4 import BeautifulSoup
@@ -14,7 +28,7 @@ from google.ai.generativelanguage_v1 import HarmCategory
 import os
 
 # 設定 Google Gemini API 參數
-google_api_key = '[REDACTED_CREDENTIAL]'
+google_api_key = _require_api_key("GEMINI_API_KEY")
 model = 'gemini-1.5-flash'
 temperature = 0.5
 top_p = 1

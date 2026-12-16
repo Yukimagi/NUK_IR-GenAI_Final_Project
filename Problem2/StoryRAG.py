@@ -11,6 +11,20 @@ pip install jieba                  # 分詞工具（若後續需要中文文本�
 pip install pip install -U langchain-community
 """
 
+import os
+
+def _require_api_key(name):
+    """Read runtime configuration without logging credential values."""
+    value = os.environ.get(name)
+    if name == "GEMINI_API_KEY":
+        value = value or os.environ.get("GOOGLE_API_KEY")
+    elif name == "TOGETHER_API_KEY":
+        value = value or os.environ.get("TOGETHER_API_KEY3")
+    if not value or not value.strip():
+        raise RuntimeError("Set " + name + " in the environment; see README.md")
+    return value.strip()
+
+
 from langchain.document_loaders import PyMuPDFLoader
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -19,11 +33,12 @@ from together import Together
 import os
 from dotenv import load_dotenv
 
-os.environ["GOOGLE_API_KEY"] = "[REDACTED_CREDENTIAL]"
+# Google credentials are loaded from the private runtime environment.
 # 載入 .env 文件
 load_dotenv()
+os.environ["GOOGLE_API_KEY"] = _require_api_key("GEMINI_API_KEY")
 # Together API Client 初始化
-together_client = Together(api_key=os.environ.get("TOGETHER_API_KEY3"))
+together_client = Together(api_key=_require_api_key("TOGETHER_API_KEY"))
 
 # 初始化嵌入模型和向量存儲
 embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001")
